@@ -1,0 +1,11 @@
+spring:
+  mongodb:
+    representation:
+      uuid: standard
+  data:
+    mongodb:
+      auto-index-creation: false
+
+security:
+  jwt:
+    secret: test-only-secret-at-least-256-bits-long-0000000000000000
