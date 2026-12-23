@@ -1,24 +1,20 @@
 # Growth Lab Chat Backend (`growth-lab-chat-be`)
 
-Standalone Real-Time Chat backend extracted from **Project Go (Growth Lab)** — contains only the Chat module (`com.go.go.chat`) and lightweight in-memory adapters for accounts and project memberships so it runs independently without PostgreSQL or other core modules (Issue, Sprint, Epic, Report, Auth DB).
+Standalone Real-Time Chat backend extracted from **Project Go (Growth Lab)** — includes the full original **Auth module** (`com.go.go.auth` with PostgreSQL + Flyway `V1`–`V27`, JWT, refresh sessions, email verification/reset, Google OAuth2, and TOTP MFA) and the full **Chat module** (`com.go.go.chat` with MongoDB and WebSocket/STOMP). Core project management modules (Issue, Sprint, Epic, Report, Comment, Activity) are excluded.
 
 ## Tech Stack
 - Java 21 LTS, Spring Boot 4.1.1, Spring Security 7, WebSocket (STOMP/SockJS)
+- PostgreSQL 16 + Flyway (`accounts`, `refresh_sessions`, `mfa_recovery_codes`, `projects`, `project_memberships`)
 - MongoDB (Chat rooms, messages, read states, reactions, channel posts, attachments, outbox)
-- Optional: Redis (presence, typing, cache, rate limiting), RabbitMQ (async events), AWS S3 (media), GIPHY
-
-## Demo Accounts (Pre-seeded In-Memory)
-- `alice@growthlab.local` (`OWNER` of demo workspace `Growth Lab Chat Workspace`)
-- `bob@growthlab.local` (`ADMIN`)
-- `charlie@growthlab.local` (`MEMBER`)
+- Optional: Redis (presence, typing, cache, rate limiting), RabbitMQ (async events), AWS S3 (media), GIPHY, SMTP, Google OAuth2
 
 ## Quick Start
-1. Start a local MongoDB instance (default: `mongodb://localhost:27017/growth_lab_chat`, override with `MONGODB_URI`).
-2. Run the backend:
+1. Ensure PostgreSQL (`jdbc:postgresql://localhost:5432/growth_lab_chat`) and MongoDB (`mongodb://localhost:27017/growth_lab_chat`) are running (override with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `MONGODB_URI`).
+2. Run the backend (Flyway applies migrations automatically on startup):
    ```powershell
    .\mvnw.cmd spring-boot:run
    ```
-3. Sign in with any demo account via `POST /api/v1/auth/login` (`{"email": "alice@growthlab.local"}`) to receive a JWT token, or open Swagger UI at `http://localhost:8080/swagger-ui.html`.
+3. Open Swagger UI at `http://localhost:8080/swagger-ui.html`.
 
 ## Run Unit Tests
 ```powershell
