@@ -20,7 +20,6 @@ public class EmailService {
         this.mailSender = mailSenderProvider.getIfAvailable();
     }
 
-    public void sendVerification(String email, String token) { send(email, "Verify your account", frontendUrl + "/verify-email?token=" + token); }
     public void sendPasswordReset(String email, String token) { send(email, "Reset your password", frontendUrl + "/reset-password?token=" + token); }
 
     public void sendDailyReport(Collection<String> recipients, String subject, String html) {

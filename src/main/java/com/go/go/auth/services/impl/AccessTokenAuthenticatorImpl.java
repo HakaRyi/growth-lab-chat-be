@@ -50,7 +50,6 @@ public class AccessTokenAuthenticatorImpl implements AccessTokenAuthenticator {
                     && session.getExpiresAt() != null
                     && session.getExpiresAt().isAfter(Instant.now())
                     && account.isEnable()
-                    && account.isEmailVerified()
                     && jwtTokenService.tokenVersion(token, "access") == account.getTokenVersion()) {
                 return Optional.of(account.getAccountId());
             }

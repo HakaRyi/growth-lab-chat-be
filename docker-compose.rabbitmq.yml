@@ -1,0 +1,31 @@
+# Local / Dev single-node RabbitMQ for Growth Lab Chat Module (US-CHAT-V2-27).
+# Pinned version (never :latest), bound to localhost only, dedicated app user & VHost (disables default guest),
+# persistent broker data volume, and Health Check matching ChatRabbitMqIntegrationIT.
+#
+# Quick start:
+#   docker compose -f docker-compose.rabbitmq.yml up -d --wait
+#   docker compose -f docker-compose.rabbitmq.yml --env-file .env up -d --wait
+services:
+  go-chat-rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    container_name: go-chat-rabbitmq
+    restart: unless-stopped
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:${GO_RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${GO_RABBITMQ_MGMT_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${GO_RABBITMQ_USERNAME:-go_chat_app}
+      RABBITMQ_DEFAULT_PASS: ${GO_RABBITMQ_PASSWORD:-local_dev_rabbitmq_password}
+      RABBITMQ_DEFAULT_VHOST: ${GO_RABBITMQ_VHOST:-/go-chat}
+    volumes:
+      - go_chat_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  go_chat_rabbitmq_data:

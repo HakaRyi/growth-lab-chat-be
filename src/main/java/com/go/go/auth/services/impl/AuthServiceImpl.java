@@ -61,24 +61,18 @@ public class AuthServiceImpl implements AuthService {
             .displayName(request.getName().trim())
             .password(passwordEncoder.encode(request.getPassword()))
             .enable(true)
-            .emailVerified(false)
+            .emailVerified(true)
             .provider(Provider.SELF)
             .createdAt(Instant.now())
             .updatedAt(Instant.now())
             .build();
     account = accounts.save(account);
-    String verificationToken =
-        jwt.oneTimeToken(account.getAccountId(), "verify", Duration.ofHours(24));
-    account.setEmailVerificationTokenHash(hash(verificationToken));
-    account.setEmailVerificationExpiresAt(Instant.now().plus(Duration.ofHours(24)));
-    accounts.save(account);
-    email.sendVerification(account.getEmail(), verificationToken);
     return new RegistrationResponse(
         account.getAccountId(),
         account.getEmail(),
         account.getDisplayName(),
-        false,
-        "Verification email sent");
+        true,
+        "Registration successful");
   }
 
   @Override
@@ -95,8 +89,8 @@ public class AuthServiceImpl implements AuthService {
       account.setLockedUntil(null);
       account.setFailedLoginAttempts(0);
     }
-    if (!account.isEnable() || !account.isEmailVerified())
-      throw error(HttpStatus.UNAUTHORIZED, "Account is disabled or email is not verified");
+    if (!account.isEnable())
+      throw error(HttpStatus.UNAUTHORIZED, "Account is disabled");
     if (!passwordEncoder.matches(request.getPassword(), account.getPassword())) {
       account.setFailedLoginAttempts(account.getFailedLoginAttempts() + 1);
       account.setLastFailedLoginAt(now);
@@ -171,8 +165,8 @@ public class AuthServiceImpl implements AuthService {
             .orElseThrow(() -> error(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
     if (session.getRevokedAt() != null || session.getExpiresAt().isBefore(Instant.now()))
       throw error(HttpStatus.UNAUTHORIZED, "Refresh token expired or revoked");
-    if (!session.getAccount().isEnable() || !session.getAccount().isEmailVerified())
-      throw error(HttpStatus.UNAUTHORIZED, "Account is disabled or email is not verified");
+    if (!session.getAccount().isEnable())
+      throw error(HttpStatus.UNAUTHORIZED, "Account is disabled");
     jwt.parse(request.getRefreshToken(), "refresh");
     session.setRevokedAt(Instant.now());
     session.setLastUsedAt(Instant.now());
@@ -185,28 +179,6 @@ public class AuthServiceImpl implements AuthService {
     sessions
         .findByTokenHash(hash(request.getRefreshToken()))
         .ifPresent(s -> s.setRevokedAt(Instant.now()));
-  }
-
-  @Override
-  @Transactional
-  public void verifyEmail(String token) {
-    Account account =
-        accounts
-            .findById(parseOneTimeAccountId(token, "verify"))
-            .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Account not found"));
-    if (account.isEmailVerified()
-        || account.getEmailVerificationTokenHash() == null
-        || account.getEmailVerificationUsedAt() != null
-        || account.getEmailVerificationExpiresAt() == null
-        || account.getEmailVerificationExpiresAt().isBefore(Instant.now())
-        || !account.getEmailVerificationTokenHash().equals(hash(token))) {
-      throw error(
-          HttpStatus.BAD_REQUEST, "Verification token is invalid, expired, or already used");
-    }
-    account.setEmailVerified(true);
-    account.setUpdatedAt(Instant.now());
-    account.setEmailVerificationUsedAt(Instant.now());
-    account.setEmailVerificationTokenHash(null);
   }
 
   @Override

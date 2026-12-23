@@ -13,8 +13,6 @@ public interface AuthService {
 
   void logout(TokenRequest request);
 
-  void verifyEmail(String token);
-
   void forgotPassword(EmailRequest request);
 
   void resetPassword(ResetPasswordRequest request);

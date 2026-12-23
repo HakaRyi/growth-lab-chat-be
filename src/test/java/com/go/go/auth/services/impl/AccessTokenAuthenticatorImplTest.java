@@ -74,7 +74,7 @@ class AccessTokenAuthenticatorImplTest {
     }
 
     @Test
-    void returnsEmptyWhenAccountIsDisabledOrEmailUnverifiedOrTokenVersionMismatch() {
+    void returnsEmptyWhenAccountIsDisabledOrTokenVersionMismatch() {
         UUID accountId = UUID.randomUUID();
         UUID sessionId = UUID.randomUUID();
 
@@ -90,7 +90,8 @@ class AccessTokenAuthenticatorImplTest {
         unverified.setEmailVerified(false);
         when(accountRepository.findById(accountId)).thenReturn(Optional.of(unverified));
         when(refreshSessionRepository.findById(sessionId)).thenReturn(Optional.of(validSession(sessionId, unverified)));
-        assertThat(authenticator.authenticateAccessToken("Bearer t1")).isEmpty();
+        when(jwtTokenService.tokenVersion("t1", "access")).thenReturn(1L);
+        assertThat(authenticator.authenticateAccessToken("Bearer t1")).contains(accountId);
 
         Account versionMismatch = enabledAccount(accountId, 2);
         when(accountRepository.findById(accountId)).thenReturn(Optional.of(versionMismatch));

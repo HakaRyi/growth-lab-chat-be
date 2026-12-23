@@ -102,12 +102,6 @@ public class AuthController {
     return new MessageResponse("Logged out successfully");
   }
 
-  @GetMapping("/verify-email")
-  public MessageResponse verify(@RequestParam String token) {
-    auth.verifyEmail(token);
-    return new MessageResponse("Email verified successfully");
-  }
-
   @PostMapping("/forgot-password")
   public MessageResponse forgot(@Valid @RequestBody EmailRequest request) {
     auth.forgotPassword(request);
